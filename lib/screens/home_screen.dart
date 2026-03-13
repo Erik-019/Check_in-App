@@ -20,7 +20,10 @@ class _HomeScreenState extends State<HomeScreen> {
   @override
   void initState() {
     super.initState();
-    _dbService = DatabaseService();
+    // Only initialize DatabaseService on non-web platforms
+    if (!kIsWeb) {
+      _dbService = DatabaseService();
+    }
     _loadStats();
   }
 

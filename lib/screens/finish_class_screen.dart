@@ -21,7 +21,7 @@ class FinishClassScreen extends StatefulWidget {
 }
 
 class _FinishClassScreenState extends State<FinishClassScreen> {
-  final DatabaseService _dbService = DatabaseService();
+  late DatabaseService _dbService;
   final LocationService _locationService = LocationService();
 
   final _learnedTopicsController = TextEditingController();
@@ -35,6 +35,10 @@ class _FinishClassScreenState extends State<FinishClassScreen> {
   @override
   void initState() {
     super.initState();
+    // Only initialize DatabaseService on non-web platforms
+    if (!kIsWeb) {
+      _dbService = DatabaseService();
+    }
     _getLocation();
   }
 

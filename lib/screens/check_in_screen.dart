@@ -17,7 +17,7 @@ class CheckInScreen extends StatefulWidget {
 }
 
 class _CheckInScreenState extends State<CheckInScreen> {
-  final DatabaseService _dbService = DatabaseService();
+  late DatabaseService _dbService;
   final LocationService _locationService = LocationService();
 
   final _studentIdController = TextEditingController(text: 'STU001');
@@ -33,6 +33,10 @@ class _CheckInScreenState extends State<CheckInScreen> {
   @override
   void initState() {
     super.initState();
+    // Only initialize DatabaseService on non-web platforms
+    if (!kIsWeb) {
+      _dbService = DatabaseService();
+    }
     _getLocation();
   }
 

@@ -18,11 +18,14 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _dbService = DatabaseService();
-    // On web, SQLite is not available, so return empty list
-    _sessionsFuture = kIsWeb 
-      ? Future.value([])
-      : _dbService.getAllSessions();
+    // Only initialize DatabaseService on non-web platforms
+    if (!kIsWeb) {
+      _dbService = DatabaseService();
+      _sessionsFuture = _dbService.getAllSessions();
+    } else {
+      // On web, SQLite is not available, so return empty list
+      _sessionsFuture = Future.value([]);
+    }
   }
 
   void _refreshSessions() {
