@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../services/database_service.dart';
 import '../models/session_record.dart';
 import 'check_in_screen.dart';
@@ -24,11 +25,24 @@ class _HomeScreenState extends State<HomeScreen> {
   }
 
   Future<void> _loadStats() async {
-    final sessions = await _dbService.getAllSessions();
-    setState(() {
-      _totalSessions = sessions.length;
-      _completedSessions = sessions.where((s) => s.isCompleted).length;
-    });
+    // Skip loading from local database on web (SQLite not supported)
+    if (kIsWeb) {
+      setState(() {
+        _totalSessions = 0;
+        _completedSessions = 0;
+      });
+      return;
+    }
+    
+    try {
+      final sessions = await _dbService.getAllSessions();
+      setState(() {
+        _totalSessions = sessions.length;
+        _completedSessions = sessions.where((s) => s.isCompleted).length;
+      });
+    } catch (e) {
+      print('Error loading stats: $e');
+    }
   }
 
   String get _moodEmoji {

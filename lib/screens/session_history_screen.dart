@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import '../models/session_record.dart';
 import '../services/database_service.dart';
 import 'session_detail_screen.dart';
@@ -18,12 +19,17 @@ class _SessionHistoryScreenState extends State<SessionHistoryScreen> {
   void initState() {
     super.initState();
     _dbService = DatabaseService();
-    _sessionsFuture = _dbService.getAllSessions();
+    // On web, SQLite is not available, so return empty list
+    _sessionsFuture = kIsWeb 
+      ? Future.value([])
+      : _dbService.getAllSessions();
   }
 
   void _refreshSessions() {
     setState(() {
-      _sessionsFuture = _dbService.getAllSessions();
+      _sessionsFuture = kIsWeb 
+        ? Future.value([])
+        : _dbService.getAllSessions();
     });
   }
 

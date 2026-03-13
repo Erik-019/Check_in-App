@@ -1,4 +1,5 @@
 import 'package:flutter/material.dart';
+import 'package:flutter/foundation.dart';
 import 'package:uuid/uuid.dart';
 import '../models/session_record.dart';
 import '../services/database_service.dart';
@@ -92,10 +93,13 @@ class _CheckInScreenState extends State<CheckInScreen> {
 
     // Save to database
     try {
-      await _dbService.insertCheckIn(checkInRecord);
-      _showSuccessSnackBar('Check-in saved locally!');
+      // Save to local SQLite only on mobile/desktop (not on web)
+      if (!kIsWeb) {
+        await _dbService.insertCheckIn(checkInRecord);
+        _showSuccessSnackBar('Check-in saved locally!');
+      }
 
-      // Sync to Firebase (async, don't wait)
+      // Sync to Firebase (works on all platforms including web)
       try {
         final firebaseService = FirebaseService();
         if (firebaseService.isInitialized) {
